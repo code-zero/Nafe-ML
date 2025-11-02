@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Nafe ML</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ff6f00">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #333333;
+      --accent-color: #ff6f00;
+      --button-bg: #ffffff;
+      --button-text: #333333;
+      --shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      --border-radius: 8px;
+      --footer-text: #aaa;
+    }
+
+    body.dark {
+      --bg-color: #1e1e1e;
+      --text-color: #f0f0f0;
+      --accent-color: #ff6f00;
+      --button-bg: #333333;
+      --button-text: #f0f0f0;
+      --shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      --footer-text: #bbb;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 15px 15px 90px 15px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.3s, color 0.3s;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #splash {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: #ff6f00;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { background-color: #ff6f00; }
+      to { background-color: #ff8f20; }
+    }
+
+    #splash h1 { color: #fff; font-size: 32px; display: flex; align-items: center; gap: 10px; }
+    #splash p { color: #fff; font-size: 16px; margin-top: 10px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 0;
+    }
+
+    #menuToggle {
+      background: none;
+      border: none;
+      color: var(--text-color);
+      font-size: 22px;
+      cursor: pointer;
+      padding: 0 8px 0 0;
+      display: flex;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #themeToggle {
+      margin-left: auto;
+      background-color: var(--button-bg);
+      color: var(--button-text);
+      border: 1px solid var(--accent-color);
+      border-radius: var(--border-radius);
+      padding: 6px 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all .3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #themeToggle:hover { background-color: var(--accent-color); color: #fff; }
+
+    .info-row { 
+      display: flex; 
+      gap: 15px; 
+      margin-bottom: 20px; 
+      flex-wrap: nowrap; 
+    }
+    .info-div {
+      flex: 1; 
+      background-color: var(--button-bg); 
+      padding: 10px;
+      border-radius: var(--border-radius); 
+      box-shadow: var(--shadow);
+      height: 150px; 
+      max-height: 150px; 
+      overflow-y: hidden; 
+      min-width: 0; 
+      position: relative;
+    }
+    .info-div h2 { 
+      font-size: 16px; 
+      margin-top: 0; 
+      color: var(--accent-color); 
+      display: flex; 
+      align-items: center; 
+      gap: 6px; 
+    }
+
+    .stats-item, li {
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(-10px);
+      animation: fadeInUp .3s ease-out forwards;
+    }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    .stats-item::before, li::before {
+      content: "\f058";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      color: var(--accent-color);
+      font-size: 12px;
+    }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+
+    .view-more { 
+      text-align: center; 
+      margin-top: 5px; 
+      font-size: 12px; 
+      color: var(--accent-color); 
+      cursor: pointer; 
+      display: none; 
+    }
+    .view-more:hover { text-decoration: underline; }
+
+    /* SECTION: CENTERED LAYOUT */
+    section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      transition: all 0.4s ease;
+    }
+
+    /* BIG MODERN CTA BUTTON */
+    #webcamButton {
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 18px 36px;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 111, 0, 0.35);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 64px;
+      width: 280px;
+      max-width: 90%;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #webcamButton:hover {
+      background: #e65c00;
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 15px 30px rgba(255, 111, 0, 0.45);
+    }
+
+    #webcamButton:active {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    #webcamButton i {
+      font-size: 26px;
+    }
+
+    /* Hidden when camera starts */
+    #webcamButton.removed {
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+      height: 0;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Camera View - Hidden initially */
+    .camView-wrapper {
+      width: 100%;
+      max-width: 640px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none;
+    }
+
+    .camView-wrapper.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .camView {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: #000;
+      aspect-ratio: 4 / 3;
+    }
+
+    .camView video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    #switchCameraButton {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background-color: rgba(255,255,255,0.9);
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      color: #333;
+      font-size: 20px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    body.dark #switchCameraButton {
+      background-color: rgba(0,0,0,0.9);
+      color: #f0f0f0;
+    }
+    #switchCameraButton:hover {
+      background-color: rgba(255,255,255,1);
+      transform: scale(1.1);
+    }
+    body.dark #switchCameraButton:hover {
+      background-color: rgba(0,0,0,1);
+    }
+
+    .camView p { 
+      position: absolute; 
+      padding: 4px 8px; 
+      background: rgba(255,111,0,.85);
+      color: #fff; 
+      border: 1px dashed rgba(255,255,255,.7); 
+      z-index: 2; 
+      font-size: 12px; 
+      border-radius: 4px; 
+    }
+    .highlighter { 
+      background: rgba(0,255,0,.25); 
+      border: 1px dashed #fff; 
+      z-index: 1; 
+      position: absolute; 
+    }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.1) 0%, 
+        rgba(255, 255, 255, 0.05) 100%
+      );
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 13px;
+      color: var(--footer-text);
+      z-index: 999;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+    body.dark footer {
+      background: linear-gradient(135deg, 
+        rgba(30, 30, 30, 0.7) 0%, 
+        rgba(50, 50, 50, 0.5) 100%
+      );
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .footer-glow {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 2px;
+      background: var(--accent-color);
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-color);
+      opacity: 0.7;
+    }
+
+    #modal { 
+      display: none; 
+      position: fixed; 
+      top:0; left:0; 
+      width:100%; height:100%;
+      background: rgba(0,0,0,.5); 
+      justify-content:center; 
+      align-items:center; 
+      z-index: 999; 
+    }
+    .modal-content { 
+      background: var(--bg-color); 
+      padding:20px; 
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow); 
+      max-width:80%; 
+      max-height:80%; 
+      overflow-y:auto; 
+    }
+    body.dark .modal-content { background:#1e1e1e; }
+    .modal-content h2 { color: var(--accent-color); }
+    .close-modal { text-align:right; cursor:pointer; color:var(--text-color); font-size:20px; }
+
+    @media (max-width:600px) {
+      body { padding:10px 10px 100px 10px; }
+      .info-div { flex-basis:45%; min-width:140px; #webcamButton { padding: 14px 24px; font-size: 16px; }
+      .camView { transform: scale(0.85); }
+      footer { padding: 14px 10px; }
+      #webcamButton { width: 90%; font-size: 18px; }
+    }
+
+    #main-content {
+      opacity:0; 
+      transform:translateY(100vh);
+      transition:opacity .4s ease-out, transform .4s ease-out;
+    }
+    #main-content.visible { 
+      opacity:1; 
+      transform:translateY(0); 
+    }
+  </style>
+</head>
+<body class="dark">
+  <div id="splash">
+    <h1><i class="fas fa-brain" style="color:#fff;"></i> Nafe ML</h1>
+    <p>DevArina 2025</p>
+  </div>
+
+  <main id="main-content" style="display:none;">
+    <header>
+      <button id="menuToggle"><i class="fas fa-bars"></i></button>
+      <h1><i class="fas fa-brain"></i> Nafe ML</h1>
+      <button id="themeToggle"><i class="fas fa-sun" id="themeIcon"></i> Light Mode</button>
+    </header>
+
+    <section id="demos">
+      <div class="info-row">
+        <div class="info-div" id="objectsList">
+          <h2><i class="fas fa-list-ul"></i> Unique Objects</h2>
+          <ul id="uniqueObjects"></ul>
+          <div class="view-more" id="viewMore">View More</div>
+        </div>
+        <div class="info-div stats-div">
+          <h2><i class="fas fa-chart-line"></i> Stats</h2>
+          <p class="stats-item"><i class="fas fa-hashtag"></i> Total Unique: <span id="uniqueCount">0</span></p>
+          <p class="stats-item"><i class="fas fa-clock"></i> Last: <span id="lastDetected">None</span></p>
+        </div>
+      </div>
+
+      <!-- CTA BUTTON - CENTERED -->
+      <button id="webcamButton">
+        <i class="fas fa-camera"></i> Start Camera
+      </button>
+
+      <!-- CAMERA VIEW - HIDDEN UNTIL STARTED -->
+      <div class="camView-wrapper" id="camViewWrapper">
+        <div id="liveView" class="camView">
+          <video id="webcam" autoplay muted playsinline></video>
+          <button id="switchCameraButton"><i class="fas fa-sync-alt"></i></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <i class="fas fa-code"></i> <strong>DevArina</strong>
+    </div>
+    <div class="footer-glow"></div>
+  </footer>
+
+  <div id="modal">
+    <div class="modal-content">
+      <span class="close-modal">x</span>
+      <h2>Unique Objects Detected</h2>
+      <ul id="modalObjects"></ul>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggle.lastChild.textContent = 'Light Mode';
+    themeIcon.className = 'fas fa-sun';
+
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      themeToggle.lastChild.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    });
+
+    // Elements
+    const video = document.getElementById('webcam');
+    const liveView = document.getElementById('liveView');
+    const enableWebcamButton = document.getElementById('webcamButton');
+    const switchCameraButton = document.getElementById('switchCameraButton');
+    const camViewWrapper = document.getElementById('camViewWrapper');
+    const uniqueObjectsList = document.getElementById('uniqueObjects');
+    const uniqueCount = document.getElementById('uniqueCount');
+    const lastDetected = document.getElementById('lastDetected');
+    const viewMore = document.getElementById('viewMore');
+    const modal = document.getElementById('modal');
+    const modalObjects = document.getElementById('modalObjects');
+    const closeModal = document.querySelector('.close-modal');
+
+    const uniqueObjects = [];
+    const seenObjects = new Set();
+    let displayedItems = [];
+
+    if (navigator.mediaDevices?.getUserMedia) {
+      enableWebcamButton.addEventListener('click', enableCam);
+      switchCameraButton.addEventListener('click', switchCam);
+    }
+
+    // Load model + hide splash
+    let model;
+    const splashPromise = new Promise(r => setTimeout(r, 4000));
+    const modelPromise = cocoSsd.load();
+    Promise.all([splashPromise, modelPromise]).then(([_, m]) => {
+      model = m;
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
+      setTimeout(() => document.getElementById('main-content').classList.add('visible'), 10);
+    });
+
+    let children = [], currentFacingMode = 'user', currentStream = null;
+
+    function enableCam(e) {
+      if (!model) return;
+      const btn = e.target;
+      btn.classList.add('removed');
+      
+      // Show camera view with smooth transition
+      camViewWrapper.classList.add('active');
+      switchCameraButton.style.display = 'flex';
+      
+      startStream(currentFacingMode);
+    }
+
+    function startStream(mode) {
+      const constraints = { video: { facingMode: mode, width: { ideal: 640 }, height: { ideal: 480 } } };
+      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+      navigator.mediaDevices.getUserMedia(constraints).then(stream => {
+        currentStream = stream;
+        video.srcObject = stream;
+        video.addEventListener('loadeddata', predictWebcam, { once: true });
+      }).catch(err => {
+        console.error('Camera error:', err);
+        alert('Camera error: ' + err.name + ' - ' + err.message);
+      });
+    }
+
+    function switchCam() {
+      currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+      startStream(currentFacingMode);
+    }
+
+    function predictWebcam() {
+      model.detect(video).then(preds => {
+        children.forEach(c => liveView.removeChild(c));
+        children = [];
+
+        let currentLast = 'None', updated = false;
+        preds.forEach(p => {
+          if (p.score > 0.66) {
+            const cls = p.class;
+            if (!seenObjects.has(cls)) { seenObjects.add(cls); uniqueObjects.unshift(cls); updated = true; }
+            currentLast = cls;
+
+            const label = document.createElement('p');
+            label.innerText = `${cls} - ${Math.round(p.score*100)}%`;
+            label.style = `left:${p.bbox[0]}px;top:${p.bbox[1]-10}px;width:${p.bbox[2]-10}px;`;
+            const box = document.createElement('div');
+            box.className = 'highlighter';
+            box.style = `left:${p.bbox[0]}px;top:${p.bbox[1]}px;width:${p.bbox[2]}px;height:${p.bbox[3]}px;`;
+            liveView.appendChild(box); liveView.appendChild(label);
+            children.push(box, label);
+          }
+        });
+
+        if (updated) {
+          const newItems = uniqueObjects.slice(0,4);
+          uniqueObjectsList.innerHTML = newItems.map(o => `<li>${o}</li>`).join('');
+          displayedItems = newItems;
+        }
+
+        viewMore.style.display = uniqueObjects.length > 4 ? 'block' : 'none';
+        uniqueCount.textContent = uniqueObjects.length;
+        if (currentLast !== 'None') lastDetected.textContent = currentLast;
+
+        requestAnimationFrame(predictWebcam);
+      });
+    }
+
+    viewMore.addEventListener('click', () => {
+      modalObjects.innerHTML = uniqueObjects.map(o => `<li>${o}</li>`).join('');
+      modal.style.display = 'flex';
+    });
+    closeModal.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+  </script>
+</body>
+</html>
